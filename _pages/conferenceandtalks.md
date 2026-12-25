@@ -54,6 +54,14 @@ li.ev.hl .when { color:var(--red); }
 ## 2026
 
 <ul class="events">
+<li class="ev" data-city="Delhi" data-year="2026" data-start="2026-12-17">
+<span class="when">Dec 17–19</span>
+<span class="what"><b>21st Annual Conference on Economic Growth and Development (ACEGD), Indian Statistical Institute, Delhi</b><span class="where">New Delhi, Delhi</span></span>
+</li>
+<li class="ev" data-city="Delhi" data-year="2026" data-start="2026-12-11">
+<span class="when">Dec 11–13</span>
+<span class="what"><b>DSE Winter School 2026, Centre for Development Economics, Delhi School of Economics</b><span class="where">Delhi</span></span>
+</li>
 <li class="ev" data-city="Bengaluru" data-year="2026" data-start="2026-09-02">
 <span class="when">Sep 2–4</span>
 <span class="what"><b>XXI International Conference on Public Policy and Management, Centre for Public Policy (CPP), IIM Bangalore</b><span class="where">Bengaluru, Karnataka</span></span>
@@ -119,7 +127,7 @@ li.ev.hl .when { color:var(--red); }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
-  var COORDS = { 'Bengaluru':[12.9716,77.5946], 'Sri City':[13.5260,79.9950], 'Mohali':[30.7046,76.7179], 'Kolkata':[22.5726,88.3639], 'Kanpur':[26.4499,80.3319], 'Thiruvananthapuram':[8.5241,76.9366], 'Hyderabad':[17.3850,78.4867], 'Ahmedabad':[23.0225,72.5714] };
+  var COORDS = { 'Delhi':[28.6139,77.2090], 'Bengaluru':[12.9716,77.5946], 'Sri City':[13.5260,79.9950], 'Mohali':[30.7046,76.7179], 'Kolkata':[22.5726,88.3639], 'Kanpur':[26.4499,80.3319], 'Thiruvananthapuram':[8.5241,76.9366], 'Hyderabad':[17.3850,78.4867], 'Ahmedabad':[23.0225,72.5714] };
   var items = Array.prototype.slice.call(document.querySelectorAll('li.ev'));
   var groups = {};
   items.forEach(function (li) { var c = li.getAttribute('data-city'); (groups[c] = groups[c] || []).push(li); });
