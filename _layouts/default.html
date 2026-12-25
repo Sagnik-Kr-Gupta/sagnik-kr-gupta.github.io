@@ -19,10 +19,15 @@ layout: compress
     {{ content }}
 
     <div class="page__footer">
+      {% if page.footer_scene == "park" %}
+      {% include park.html %}
+      {% else %}
       <footer>
         {% include footer/custom.html %}
         {% include footer.html %}
       </footer>
+      {% include scenery.html %}
+      {% endif %}
     </div>
 
     {% include scripts.html %}

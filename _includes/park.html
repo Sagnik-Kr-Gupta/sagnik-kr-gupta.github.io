@@ -1,0 +1,668 @@
+<!-- Fun page footer: an evening in a Kolkata para park. The open-air screen plays early silent films (_data/screen.yml),
+     kids play gully football, a chicken roll stall, an uncle with the paper and a bhar of cha, a dog who
+     roams, naps and wakes up again, trams and yellow taxis behind, and grass where every visitor can plant one flower. -->
+{% assign films = site.data.screen %}
+<style>
+  :root { --park-h: clamp(270px, 38vh, 380px); }
+  body { padding-bottom: calc(var(--park-h) + 2em); }
+  #park { position: relative; width: 100%; clear: both; height: var(--park-h); overflow: hidden; user-select: none; -webkit-user-select: none; font-family: "Inter", system-ui, sans-serif; }
+  #park .park__scroll { width: 100%; height: 100%; }
+  #park .park__stage { position: relative; width: 100%; height: 100%; }
+  #park svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #park [hidden] { display: none !important; }
+
+  #park .park__bar { position: absolute; left: 1em; bottom: .7em; z-index: 4; display: flex; gap: .5em; align-items: center; flex-wrap: wrap; font-size: 12px; line-height: 1.3; color: #1f2a37; }
+  #park .park__bar button { font: inherit; font-weight: 600; border: 0; cursor: pointer; border-radius: 999px; padding: 6px 12px; background: rgba(255,255,255,.9); color: #1f2a37; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  #park .park__bar button:hover { background: #fff; }
+  #park .park__bar .park__plant { background: #2f7d4f; color: #fff; }
+  #park .park__bar .park__plant:hover { background: #24663f; }
+  #park .park__bar small { background: rgba(255,255,255,.75); padding: 3px 8px; border-radius: 999px; }
+  #park .park__copy { position: absolute; right: 1em; top: .7em; z-index: 4; font-size: 11px; color: rgba(30,40,60,.6); }
+  @media (max-width: 760px) { #park .park__copy { top: .7em; bottom: auto; } }
+  #park[data-tod="night"] .park__copy { color: rgba(230,236,250,.7); }
+  #park .park__tv { position: absolute; z-index: 2; overflow: hidden; background: #111; }
+  #park .park__tv iframe, #park .park__tv > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  #park .park__tv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #111; }
+  #park .park__tvbtn { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: transparent; cursor: pointer; }
+  #park .park__tvbtn span { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,.6); color: #fff; font: 600 12px/1 "Inter", system-ui, sans-serif; padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+  #park .park__tv.playing .park__tvbtn span { opacity: 0; transition: opacity .3s; }
+  #park .park__tvctl { position: absolute; z-index: 3; display: flex; gap: 6px; }
+  #park .park__tvctl button { font: 600 11px/1 "Inter", system-ui, sans-serif; border: 0; border-radius: 999px; padding: 5px 9px; cursor: pointer; background: rgba(31,42,55,.85); color: #fff; }
+  #park .park__say { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 5px 10px; border-radius: 12px 12px 12px 3px; background: #fff; color: #1f2a37; font: 600 12.5px/1.2 "Inter", system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); pointer-events: none; opacity: 0; }
+  #park .park__say.on { animation: parksay 1.9s ease both; }
+  @keyframes parksay { 0% { opacity: 0; margin-top: 8px; } 10%, 80% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -6px; } }
+  #park .hit { cursor: pointer; }
+  #park.can-plant svg { cursor: copy; }
+  #park.can-plant .hit { cursor: pointer; }
+  #park .dog-run:not(.moving) .dogleg { animation: none; }
+  #park .dog-run.running .dogleg { animation-duration: .11s; }
+  #park .dog-run.air .dogleg { animation: none; transform: rotate(-35deg); }
+  #park .dog-run.air .dogleg.fr { transform: rotate(40deg); }
+  #park .dog-tongue { display: none; }
+  #park .dog-run.running .dog-tongue { display: inline; }
+  #park .dog-wag { transform-box: fill-box; transform-origin: 100% 100%; animation: wag .22s ease-in-out infinite alternate; }
+  #park .dog-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 2.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scaleY(.93); } }
+  #park .dog-ear { transform-box: fill-box; transform-origin: 50% 100%; }
+  #park .dog-sit .dog-ear { animation: ear 3.4s ease-in-out infinite; }
+  @keyframes ear { 0%, 80%, 100% { transform: rotate(0); } 88% { transform: rotate(-14deg); } }
+  #park .dog-zz text { animation: zz 2.4s ease-in-out infinite; }
+  #park .dog-zz text + text { animation-delay: -1.2s; }
+  @keyframes zz { 0% { opacity: 0; transform: translate(0, 4px); } 40% { opacity: .8; } 100% { opacity: 0; transform: translate(-6px, -10px); } }
+  #park .dog-tail { transform-box: fill-box; transform-origin: 100% 100%; }
+  #park .dog-run .dog-tail { animation: wag .3s ease-in-out infinite alternate; }
+  @keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  #park .flower { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .7s cubic-bezier(.3,1.5,.5,1) both; }
+  #park .flower.old { animation: none; }
+  @keyframes grow { from { transform: scale(0); } to { transform: scale(1); } }
+  #park .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }
+  @keyframes sway { 50% { transform: rotate(2deg); } }
+  #park .kite { animation: kite 6s ease-in-out infinite; }
+  #park .kite.k2 { animation-duration: 7.5s; animation-delay: -2s; }
+  @keyframes kite { 50% { transform: translate(14px, -8px) rotate(6deg); } }
+  #park .beam { animation: flicker 2.4s steps(6) infinite; }
+  @keyframes flicker { 0%, 100% { opacity: .5; } 30% { opacity: .38; } 60% { opacity: .56; } }
+  #park .reel { transform-box: fill-box; transform-origin: center; animation: spin 2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #park .steam path { animation: steam 2.6s ease-in-out infinite; opacity: 0; }
+  #park .steam path:nth-child(2) { animation-delay: .9s; } #park .steam path:nth-child(3) { animation-delay: 1.7s; }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: .75; } 100% { opacity: 0; transform: translateY(-12px); } }
+  #park .page-flip { transform-box: fill-box; transform-origin: 0% 50%; animation: flip 9s ease-in-out infinite; }
+  @keyframes flip { 0%, 88%, 100% { transform: scaleX(1); } 92% { transform: scaleX(-1); } 96% { transform: scaleX(1); } }
+  #park .flip-arm { transform-box: fill-box; transform-origin: 0% 50%; animation: tawa 1.6s ease-in-out infinite; }
+  @keyframes tawa { 0%, 60%, 100% { transform: rotate(0); } 75% { transform: rotate(-35deg); } }
+  #park .leg { transform-box: fill-box; transform-origin: 50% 0%; animation: kick .45s ease-in-out infinite alternate; }
+  #park .leg.l2 { animation-delay: -.22s; }
+  @keyframes kick { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+  #park .dogleg { transform-box: fill-box; transform-origin: 50% 0%; animation: kick .18s linear infinite alternate; }
+  #park .dogleg.l2 { animation-delay: -.09s; }
+  #park .adda-arm { transform-box: fill-box; transform-origin: 0% 0%; animation: sip 5s ease-in-out infinite; }
+  #park .adda-p:nth-of-type(2n) .adda-arm { animation-delay: -2.5s; }
+  #park .adda-head { transform-box: fill-box; transform-origin: 50% 100%; animation: nod 3.2s ease-in-out infinite; }
+  #park .adda-p:nth-of-type(3n) .adda-head { animation-delay: -1.6s; }
+  @keyframes sip { 0%, 70%, 100% { transform: rotate(0); } 80%, 90% { transform: rotate(-38deg); } }
+  @keyframes nod { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(5deg); } 50% { transform: rotate(-4deg); } }
+  #park .flag { transform-box: fill-box; transform-origin: 0% 50%; animation: flag 1.6s ease-in-out infinite; }
+  @keyframes flag { 50% { transform: skewY(6deg) scaleX(.94); } }
+  #park .bunting path { transform-box: fill-box; transform-origin: 50% 0%; animation: flutter 2.2s ease-in-out infinite; }
+  #park .bunting path:nth-child(2n) { animation-delay: -1.1s; }
+  @keyframes flutter { 50% { transform: rotate(7deg); } }
+  #park .taxi { animation: drive 17s linear infinite; }
+  @keyframes drive { from { transform: translateX(-220px); } to { transform: translateX(2020px); } }
+  #park .tram { animation: tram 34s linear infinite; animation-delay: -9s; }
+  @keyframes tram { from { transform: translateX(2000px); } to { transform: translateX(-500px); } }
+  #park .bird { animation: fly 46s linear infinite; }
+  #park .bird.b2 { animation-duration: 58s; }
+  @keyframes fly { from { transform: translate(-700px, 10px); } 50% { transform: translate(300px, -8px); } to { transform: translate(1300px, 6px); } }
+  #park .wing { transform-box: fill-box; transform-origin: 50% 100%; animation: flap .5s ease-in-out infinite alternate; }
+  @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+  #park .star { animation: twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .25; } }
+  #park[data-tod="day"] .night-only, #park[data-tod="dusk"] .night-only { display: none; }
+  /* phones: one full-height row twice the screen width; slide along it with the bar (or a swipe) */
+  #park .park__slide { display: none; }
+  @media (max-width: 760px) {
+    :root { --park-h: calc(100vw * 340 / 900 + 62px); }
+    #park .park__scroll { height: calc(100% - 62px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    #park .park__scroll::-webkit-scrollbar { display: none; }
+    #park .park__stage { width: 200vw; }
+    #park svg { overflow: hidden; }
+    #park .park__slide { display: block; position: absolute; left: 12px; right: 12px; bottom: 40px; width: calc(100% - 24px); margin: 0; height: 18px; background: transparent; -webkit-appearance: none; appearance: none; z-index: 4; }
+    #park .park__slide::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(31,42,55,.18); }
+    #park .park__slide::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(31,42,55,.18); }
+    #park .park__slide::-webkit-slider-thumb { -webkit-appearance: none; width: 64px; height: 16px; margin-top: -5px; border-radius: 8px; background: #2f7d4f; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+    #park .park__slide::-moz-range-thumb { width: 64px; height: 16px; border: 0; border-radius: 8px; background: #2f7d4f; }
+    #park .park__bar { font-size: 10px; left: .6em; bottom: 6px; gap: .35em; flex-wrap: nowrap; }
+    #park .park__bar button { padding: 4px 9px; } #park .park__bar small { white-space: nowrap; }
+    #park .park__copy { display: none; }
+    #park .park__tvbtn span { font-size: 9px; padding: 4px 7px; } #park .park__tvctl { gap: 3px; } #park .park__tvctl button { font-size: 8.5px; padding: 3px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #park * { animation: none !important; } #park .park__say.on { opacity: 1; } }
+</style>
+<div id="park" data-tod="dusk" data-garden="{{ site.garden_db }}" data-trailers='[{% for f in films %}{"id":"{{ f.id }}","t":"{{ f.title | escape }} ({{ f.year }})","p":"https://i.ytimg.com/vi/{{ f.id }}/hqdefault.jpg"},{% endfor %}{}]'>
+  <div class="park__say" aria-hidden="true"></div>
+  <div class="park__scroll"><div class="park__stage">
+  <svg viewBox="0 0 1800 340" preserveAspectRatio="xMidYMax meet" role="img" aria-label="An evening in a Kolkata park: an open-air screen playing early silent films, children playing football, a fast food stall with rolls and biryani, friends sharing tea at a cha stall, an uncle reading the newspaper with a cup of tea, a tram and a yellow taxi passing, and flower beds.">
+    <defs>
+      <linearGradient id="pk-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="214"><stop offset="0" style="stop-color:var(--pk-s1)"/><stop offset="1" style="stop-color:var(--pk-s2)"/></linearGradient>
+      <linearGradient id="pk-tramb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f5ee"/><stop offset=".6" stop-color="#ece8dc"/><stop offset="1" stop-color="#cfcabb"/></linearGradient>
+      <linearGradient id="pk-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f8799"/><stop offset=".5" stop-color="#3c5061"/><stop offset="1" stop-color="#26343f"/></linearGradient>
+      <linearGradient id="pk-beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".85"/><stop offset="1" stop-color="#fff6c8" stop-opacity=".04"/></linearGradient>
+      <g id="pk-kid">
+        <path class="leg" d="M-3 -12 L-4 0" style="stroke:var(--skin)" stroke-width="3.2" stroke-linecap="round"/><path class="leg l2" d="M3 -12 L4 0" style="stroke:var(--skin)" stroke-width="3.2" stroke-linecap="round"/>
+        <rect x="-6.5" y="-18" width="13" height="7" rx="2" style="fill:var(--shorts)"/>
+        <rect x="-7" y="-33" width="14" height="16" rx="4" style="fill:var(--shirt)"/>
+        <rect x="0" y="-33" width="7" height="16" rx="3" style="fill:var(--half)"/>
+        <rect x="-10" y="-32" width="4" height="8" rx="2" style="fill:var(--sleeve)"/><rect x="6" y="-32" width="4" height="8" rx="2" style="fill:var(--sleeve)"/>
+        <circle cy="-39" r="5.5" style="fill:var(--skin)"/><path d="M-5.6 -40 q5.6 -8 11.2 0 q-5 -3.5 -11.2 0" fill="#1b1b1b"/>
+      </g>
+    </defs>
+    <g id="pk-world">
+
+    <!-- sky -->
+    <rect x="-1200" y="-600" width="4000" height="940" fill="url(#pk-sky)"/>
+    <g class="night-only">
+      <circle class="star" cx="520" cy="30" r="1.6" fill="#fff"/><circle class="star" cx="760" cy="52" r="1.2" fill="#fff" style="animation-delay:-1s"/>
+      <circle class="star" cx="980" cy="24" r="1.5" fill="#fff" style="animation-delay:-2s"/><circle class="star" cx="1240" cy="60" r="1.1" fill="#fff"/>
+      <circle class="star" cx="1380" cy="28" r="1.4" fill="#fff" style="animation-delay:-1.5s"/><circle class="star" cx="640" cy="88" r="1" fill="#fff"/>
+      <circle cx="1150" cy="44" r="15" fill="#f4f1dc"/><circle cx="1157" cy="39" r="13" style="fill:var(--pk-s1)"/>
+    </g>
+    <circle cx="1150" cy="64" r="22" style="fill:var(--pk-sun);opacity:var(--pk-sun-o)"/>
+
+    <!-- a few birds -->
+    <g class="birds" fill="none" style="stroke:var(--pk-bird)" stroke-width="1.6" stroke-linecap="round">
+      <g class="bird" style="animation-delay:0s"><path class="wing" d="M560 40 q5 -6 10 0 q5 -6 10 0"/></g>
+      <g class="bird" style="animation-delay:-6s"><path class="wing" d="M600 58 q4 -5 8 0 q4 -5 8 0"/></g>
+      <g class="bird" style="animation-delay:-13s"><path class="wing" d="M520 70 q4 -5 8 0 q4 -5 8 0"/></g>
+      <g class="bird b2" style="animation-delay:-20s"><path class="wing" d="M1000 34 q5 -6 10 0 q5 -6 10 0"/></g>
+      <g class="bird b2" style="animation-delay:-31s"><path class="wing" d="M1040 50 q4 -5 8 0 q4 -5 8 0"/></g>
+    </g>
+    <!-- kites over the para -->
+    <g class="kite"><path d="M700 54 l12 -14 l12 14 l-12 16 z" fill="#e8590c"/><path d="M700 54 h24 M712 40 v30" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M712 70 q-6 22 4 40 q8 20 -2 38" stroke="#555" stroke-width=".8" fill="none" opacity=".5"/></g>
+    <g class="kite k2"><path d="M1290 80 l9 -11 l9 11 l-9 12 z" fill="#7048e8"/><path d="M1299 92 q8 18 -2 34" stroke="#555" stroke-width=".8" fill="none" opacity=".5"/></g>
+
+    <!-- Howrah Bridge on the horizon -->
+    <g style="fill:none;stroke:var(--pk-bridge)" stroke-width="2.2" opacity=".9">
+      <path d="M560 196 L590 112 L604 112 L622 196 M590 112 L572 196 M604 112 L612 196"/>
+      <path d="M900 196 L918 112 L932 112 L962 196 M918 112 L908 196 M932 112 L950 196"/>
+      <path d="M470 186 Q520 160 590 118 M622 170 Q700 120 761 100 Q822 120 900 170 M932 118 Q1000 160 1050 186"/>
+      <path d="M470 190 H1050 M470 196 H1050"/>
+      <path d="M640 160 L660 190 M680 140 L700 190 M720 120 L740 190 M761 104 L761 190 M800 120 L780 190 M840 140 L820 190 M880 160 L860 190"/>
+      <path d="M622 170 L640 190 M900 170 L880 190"/>
+    </g>
+    <!-- houses with water tanks -->
+    <g style="fill:var(--pk-far)">
+      <rect x="380" y="152" width="70" height="56"/><rect x="396" y="138" width="18" height="14" rx="3"/>
+      <rect x="1060" y="148" width="62" height="60"/><rect x="1076" y="134" width="16" height="14" rx="3"/><rect x="1128" y="162" width="70" height="46"/>
+      <rect x="1220" y="154" width="56" height="54"/><rect x="1234" y="142" width="14" height="12" rx="3"/>
+    </g>
+    <g style="fill:var(--pk-win);opacity:var(--pk-win-o)">
+      <rect x="390" y="162" width="8" height="8"/><rect x="430" y="176" width="8" height="8"/><rect x="1072" y="160" width="8" height="8"/><rect x="1100" y="176" width="8" height="8"/><rect x="1140" y="174" width="8" height="8"/><rect x="1236" y="166" width="8" height="8"/>
+    </g>
+    <g style="fill:var(--pk-tree)">
+      <circle cx="40" cy="188" r="34"/><circle cx="470" cy="196" r="24"/><circle cx="1040" cy="194" r="22"/><circle cx="1300" cy="190" r="30"/><circle cx="1580" cy="184" r="38"/>
+    </g>
+
+    <!-- the road behind the park: a two-coach Kolkata tram one way, a yellow taxi the other -->
+    <path d="M-1200 149 H2800" stroke="#3a3a3a" stroke-width=".8" opacity=".55"/>
+    <g stroke="#4a4a4a" stroke-width="2" opacity=".7" fill="none"><path d="M300 216 V140 h10"/><path d="M1350 216 V140 h-10"/></g>
+    <rect x="-1200" y="200" width="4000" height="16" style="fill:var(--pk-road)"/>
+    <path d="M0 208 H1800" stroke="#fff" stroke-width="1" stroke-dasharray="14 12" opacity=".35"/>
+    <g class="tram">
+      <rect x="0" y="174" width="112" height="32" rx="5" fill="url(#pk-tramb)"/><rect x="2" y="171" width="108" height="5" rx="2.5" fill="#cfd0cb"/><rect x="10" y="168.5" width="92" height="3" rx="1.5" fill="#a9aaa5"/><rect x="0" y="196" width="112" height="7" fill="#2b5ea7"/><rect x="0" y="188.5" width="112" height="1.6" fill="#2b5ea7"/><g fill="url(#pk-glass)"><rect x="6.0" y="177.5" width="10.4" height="9" rx="1"/><rect x="19.4" y="177.5" width="10.4" height="9" rx="1"/><rect x="32.8" y="177.5" width="10.4" height="9" rx="1"/><rect x="59.6" y="177.5" width="10.4" height="9" rx="1"/><rect x="73.0" y="177.5" width="10.4" height="9" rx="1"/><rect x="86.4" y="177.5" width="10.4" height="9" rx="1"/><rect x="99.8" y="177.5" width="10.4" height="9" rx="1"/></g><path d="M9.5 177.5 v9 M13.0 177.5 v9 M22.9 177.5 v9 M26.4 177.5 v9 M36.3 177.5 v9 M39.8 177.5 v9 M63.1 177.5 v9 M66.6 177.5 v9 M76.5 177.5 v9 M80.0 177.5 v9 M89.9 177.5 v9 M93.4 177.5 v9 M103.3 177.5 v9 M106.8 177.5 v9" stroke="#d8dbd6" stroke-width=".7" opacity=".8"/><rect x="45.2" y="176.5" width="12.4" height="26" fill="#d9d6cc" stroke="#9a978e" stroke-width=".6"/><path d="M51.4 176.5 v26" stroke="#9a978e" stroke-width=".6"/><rect x="46.7" y="178" width="4" height="7" fill="url(#pk-glass)"/><rect x="52.6" y="178" width="4" height="7" fill="url(#pk-glass)"/><rect x="12" y="203" width="22" height="4" rx="1" fill="#2a2a2a"/><rect x="78" y="203" width="22" height="4" rx="1" fill="#2a2a2a"/><circle cx="16" cy="208" r="2.6" fill="#1b1b1b"/><circle cx="30" cy="208" r="2.6" fill="#1b1b1b"/><circle cx="82" cy="208" r="2.6" fill="#1b1b1b"/><circle cx="96" cy="208" r="2.6" fill="#1b1b1b"/><rect x="2" y="164" width="30" height="7" rx="1" fill="#1b1b1b"/><text x="17" y="169.4" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="4.6" font-weight="700" fill="#ffb02e">ESPLANADE</text><circle cx="3.5" cy="199.5" r="1.8" fill="#fff6c8"/>
+      <rect x="116" y="174" width="112" height="32" rx="3" fill="url(#pk-tramb)"/><rect x="118" y="171" width="108" height="5" rx="2.5" fill="#cfd0cb"/><rect x="126" y="168.5" width="92" height="3" rx="1.5" fill="#a9aaa5"/><rect x="116" y="196" width="112" height="7" fill="#2b5ea7"/><rect x="116" y="188.5" width="112" height="1.6" fill="#2b5ea7"/><g fill="url(#pk-glass)"><rect x="122.0" y="177.5" width="10.4" height="9" rx="1"/><rect x="135.4" y="177.5" width="10.4" height="9" rx="1"/><rect x="148.8" y="177.5" width="10.4" height="9" rx="1"/><rect x="175.6" y="177.5" width="10.4" height="9" rx="1"/><rect x="189.0" y="177.5" width="10.4" height="9" rx="1"/><rect x="202.4" y="177.5" width="10.4" height="9" rx="1"/><rect x="215.8" y="177.5" width="10.4" height="9" rx="1"/></g><path d="M125.5 177.5 v9 M129.0 177.5 v9 M138.9 177.5 v9 M142.4 177.5 v9 M152.3 177.5 v9 M155.8 177.5 v9 M179.1 177.5 v9 M182.6 177.5 v9 M192.5 177.5 v9 M196.0 177.5 v9 M205.9 177.5 v9 M209.4 177.5 v9 M219.3 177.5 v9 M222.8 177.5 v9" stroke="#d8dbd6" stroke-width=".7" opacity=".8"/><rect x="161.2" y="176.5" width="12.4" height="26" fill="#d9d6cc" stroke="#9a978e" stroke-width=".6"/><path d="M167.4 176.5 v26" stroke="#9a978e" stroke-width=".6"/><rect x="162.7" y="178" width="4" height="7" fill="url(#pk-glass)"/><rect x="168.6" y="178" width="4" height="7" fill="url(#pk-glass)"/><rect x="128" y="203" width="22" height="4" rx="1" fill="#2a2a2a"/><rect x="194" y="203" width="22" height="4" rx="1" fill="#2a2a2a"/><circle cx="132" cy="208" r="2.6" fill="#1b1b1b"/><circle cx="146" cy="208" r="2.6" fill="#1b1b1b"/><circle cx="198" cy="208" r="2.6" fill="#1b1b1b"/><circle cx="212" cy="208" r="2.6" fill="#1b1b1b"/>
+      <rect x="110" y="196" width="8" height="3" fill="#333"/>
+      <path d="M70 168.5 L104 150" stroke="#3a3a3a" stroke-width="1.4"/><path d="M101 151.5 l6 -3" stroke="#222" stroke-width="2.4" stroke-linecap="round"/><rect x="64" y="166" width="10" height="3" fill="#555"/>
+    </g>
+    <g class="taxi">
+      <path d="M0 206 L4 196 Q8 190 18 190 L26 184 Q30 182 42 182 L56 184 Q62 186 66 192 L74 194 Q78 196 78 206 Z" fill="#f7c600"/>
+      <path d="M28 186 L40 186 L40 192 L24 192 Z M44 186 L55 187 L61 192 L44 192 Z" fill="#cfe9f5"/>
+      <rect x="0" y="198" width="78" height="2" fill="#1b1b1b" opacity=".8"/><rect x="38" y="178" width="10" height="4" rx="1" fill="#f3efe6"/>
+      <circle cx="18" cy="207" r="5" fill="#222"/><circle cx="62" cy="207" r="5" fill="#222"/>
+    </g>
+
+    <!-- grass -->
+    <rect x="-1200" y="214" width="4000" height="400" style="fill:var(--pk-grass)"/>
+    <g style="fill:var(--pk-grass2)"><ellipse cx="300" cy="300" rx="140" ry="16"/><ellipse cx="1420" cy="300" rx="120" ry="12"/></g>
+    <ellipse cx="770" cy="262" rx="250" ry="28" style="fill:var(--pk-mud)" opacity=".55"/>
+
+    <!-- the visitors' garden: one flower per visit, anywhere on the grass -->
+    <g id="pk-garden"></g>
+
+    <!-- bunting strung across the park -->
+    <path d="M470 150 Q760 196 1040 150" stroke="#8a7a66" stroke-width="1" fill="none"/>
+    <g class="bunting">
+      <path d="M500 158 l12 2 l-7 13z" fill="#e03131"/><path d="M540 166 l12 2 l-7 13z" fill="#fab005"/><path d="M580 172 l12 1 l-7 13z" fill="#2f9e44"/><path d="M620 177 l12 1 l-6 13z" fill="#fff"/>
+      <path d="M660 180 l12 0 l-6 13z" fill="#e03131"/><path d="M700 182 l12 0 l-6 13z" fill="#fab005"/><path d="M740 183 l12 0 l-6 13z" fill="#2f9e44"/><path d="M780 183 l12 0 l-6 13z" fill="#fff"/>
+      <path d="M820 182 l12 0 l-6 13z" fill="#e03131"/><path d="M860 180 l12 -1 l-5 13z" fill="#fab005"/><path d="M900 177 l12 -1 l-5 13z" fill="#2f9e44"/><path d="M940 172 l12 -2 l-5 13z" fill="#fff"/><path d="M980 166 l12 -2 l-5 13z" fill="#e03131"/><path d="M1010 159 l12 -3 l-4 13z" fill="#fab005"/>
+    </g>
+
+    <!-- open-air cinema -->
+    <g>
+      <path d="M100 250 L100 8 M368 250 L368 8" stroke="#8a6a3b" stroke-width="7" stroke-linecap="round"/>
+      <rect x="70" y="4" width="328" height="28" rx="4" fill="#1f2a37" stroke="#ffd43b" stroke-width="1.5"/>
+      <g fill="#ffe9a8"><circle cx="78" cy="18" r="2.2"/><circle cx="390" cy="18" r="2.2"/></g>
+      <text id="pk-banner" x="234" y="23" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="800" fill="#ffd43b" letter-spacing=".5">NOW SHOWING</text>
+      <path d="M100 40 L368 40" stroke="#6b5530" stroke-width="2"/>
+      <rect x="106" y="42" width="256" height="148" fill="#2b2b2b" rx="3"/>
+      <rect id="pk-screen" x="114" y="48" width="240" height="135" fill="#ffd9a0"/>
+      <rect x="140" y="196" width="188" height="20" rx="3" fill="#1f2a37"/>
+      <text x="234" y="210" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9" font-weight="700" fill="#ffd43b" letter-spacing=".4">আজকের ছবি · TODAY&#8217;S MOVIE</text>
+      <!-- the audience, seen from behind on plastic chairs -->
+      <g><g transform="translate(141 268) scale(0.92)"><path d="M-7 -34 Q0 -42 7 -34 L8 -18 Q0 -14 -8 -18 Z" fill="#1b1b1b"/><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#e03131"/><rect x="-2.5" y="-27" width="5" height="6" fill="#a26a45"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#a26a45"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#a26a45"/><circle cy="-32" r="6.6" fill="#1b1b1b"/><path d="M-6 -30 Q0 -28 6 -30" stroke="#000" stroke-opacity=".15" fill="none"/></g><g transform="translate(141 268) scale(0.95)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#d6453d"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(171 268) scale(0.92)"><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#4dabf7"/><rect x="-2.5" y="-27" width="5" height="6" fill="#8d5a3b"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#8d5a3b"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#8d5a3b"/><circle cy="-32" r="6.6" fill="#1b1b1b"/></g><g transform="translate(171 268) scale(0.95)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#3b7dd8"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(201 268) scale(0.75)"><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#fcc419"/><rect x="-2.5" y="-27" width="5" height="6" fill="#9a6a48"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#9a6a48"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#9a6a48"/><circle cy="-32" r="6.6" fill="#1b1b1b"/></g><g transform="translate(201 268) scale(0.95)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#d6453d"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(241 268) scale(0.92)"><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#f3efe6"/><rect x="-2.5" y="-27" width="5" height="6" fill="#a26a45"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#a26a45"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#a26a45"/><circle cy="-32" r="6.6" fill="#a26a45"/><path d="M-6.6 -31 Q0 -26 6.6 -31 L6 -28 Q0 -24 -6 -28 Z" fill="#b8b8b8"/></g><g transform="translate(241 268) scale(0.95)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#3b7dd8"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(271 268) scale(0.95)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#d6453d"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(301 268) scale(0.92)"><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#be4bdb"/><rect x="-2.5" y="-27" width="5" height="6" fill="#8d5a3b"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#8d5a3b"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#8d5a3b"/><circle cy="-32" r="6.6" fill="#1b1b1b"/><circle cy="-38" r="3.4" fill="#1b1b1b"/><path d="M-3 -38 h6" stroke="#f3c43b" stroke-width="1"/></g><g transform="translate(301 268) scale(0.95)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#3b7dd8"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(331 268) scale(0.92)"><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#2f9e44"/><rect x="-2.5" y="-27" width="5" height="6" fill="#7a4a2e"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#7a4a2e"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#7a4a2e"/><circle cy="-32" r="6.6" fill="#1b1b1b"/></g><g transform="translate(331 268) scale(0.95)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#d6453d"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(157 302) scale(1.0)"><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#495057"/><rect x="-2.5" y="-27" width="5" height="6" fill="#8d5a3b"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#8d5a3b"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#8d5a3b"/><circle cy="-32" r="6.6" fill="#1b1b1b"/><path d="M-7 -33 Q0 -44 7 -33 Z" fill="#495057" opacity=".9"/><circle cy="-40.5" r="1.6" fill="#fff"/></g><g transform="translate(157 302) scale(1.05)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#d6453d"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(192 302) scale(1.0)"><path d="M-7 -34 Q0 -42 7 -34 L8 -18 Q0 -14 -8 -18 Z" fill="#1b1b1b"/><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#f783ac"/><rect x="-2.5" y="-27" width="5" height="6" fill="#a26a45"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#a26a45"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#a26a45"/><circle cy="-32" r="6.6" fill="#1b1b1b"/><path d="M-6 -30 Q0 -28 6 -30" stroke="#000" stroke-opacity=".15" fill="none"/></g><g transform="translate(192 302) scale(1.05)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#2f9e5a"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(227 302) scale(1.0)"><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#1c7ed6"/><rect x="-2.5" y="-27" width="5" height="6" fill="#9a6a48"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#9a6a48"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#9a6a48"/><circle cy="-32" r="6.6" fill="#1b1b1b"/></g><g transform="translate(227 302) scale(1.05)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#d6453d"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(267 302) scale(1.05)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#2f9e5a"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g><g transform="translate(312 302) scale(1.0)"><path d="M-10 -3 Q-10 -21 0 -22 Q10 -21 10 -3 Z" fill="#f3efe6"/><rect x="-2.5" y="-27" width="5" height="6" fill="#a26a45"/><ellipse cx="-6.4" cy="-31" rx="1.6" ry="2.2" fill="#a26a45"/><ellipse cx="6.4" cy="-31" rx="1.6" ry="2.2" fill="#a26a45"/><circle cy="-32" r="6.6" fill="#a26a45"/><path d="M-6.6 -31 Q0 -26 6.6 -31 L6 -28 Q0 -24 -6 -28 Z" fill="#e9e9e9"/></g><g transform="translate(312 302) scale(1.05)"><path d="M-9 0 L-10 13 M9 0 L10 13" stroke="#555" stroke-width="1.6"/><rect x="-11" y="-15" width="22" height="16" rx="3" fill="#d6453d"/><path d="M-8 -11 h16 M-8 -7 h16" stroke="#000" stroke-opacity=".15"/></g></g>
+      <polygon class="beam" points="398,228 354,52 354,180" fill="url(#pk-beam)"/>
+      <rect x="392" y="248" width="4" height="40" fill="#6b5530"/><rect x="416" y="248" width="4" height="40" fill="#6b5530"/><rect x="386" y="242" width="40" height="8" rx="2" fill="#8a6a3b"/>
+      <rect x="392" y="228" width="30" height="16" rx="3" fill="#3a3f4a"/><circle cx="394" cy="236" r="5" fill="#ffe9a8"/>
+      <circle class="reel" cx="400" cy="220" r="8" fill="none" stroke="#3a3f4a" stroke-width="3" stroke-dasharray="6 3"/><circle class="reel" cx="416" cy="220" r="8" fill="none" stroke="#3a3f4a" stroke-width="3" stroke-dasharray="6 3"/>
+    </g>
+
+    <!-- gully football: chappals for goalposts, a red-and-gold flag -->
+    <g>
+      <g fill="#2a5db0"><rect x="560" y="254" width="14" height="6" rx="3"/><rect x="560" y="274" width="14" height="6" rx="3"/></g>
+      <g fill="#c0392b"><rect x="990" y="252" width="14" height="6" rx="3"/><rect x="990" y="272" width="14" height="6" rx="3"/></g>
+      <path d="M1012 280 V210" stroke="#a98a5a" stroke-width="2.4"/>
+      <g class="flag"><rect x="1013" y="211" width="26" height="9" fill="#c8102e"/><rect x="1013" y="220" width="26" height="9" fill="#f6b912"/></g>
+      <g class="hit" data-say="GOAL!! &#9917;">
+        <g transform="translate(630 270)"><g><animateTransform attributeName="transform" type="translate" values="0 0;60 -10;120 -4;40 6;-20 0;0 0" dur="6s" repeatCount="indefinite"/>
+          <use href="#pk-kid" transform="scale(1.35)" style="--shirt:#db0007;--half:#db0007;--sleeve:#fff;--shorts:#fff;--skin:#8d5a3b"/></g></g>
+        <g transform="translate(770 262)"><g><animateTransform attributeName="transform" type="translate" values="0 0;-50 6;20 10;90 -4;30 -8;0 0" dur="6s" repeatCount="indefinite"/>
+          <use href="#pk-kid" transform="scale(1.35)" style="--shirt:#c8102e;--half:#f6b912;--sleeve:#c8102e;--shorts:#1b1b1b;--skin:#a26a45"/></g></g>
+        <g transform="translate(880 272)"><g><animateTransform attributeName="transform" type="translate" values="0 0;-80 -12;-30 -6;40 -14;10 2;0 0" dur="6s" repeatCount="indefinite"/>
+          <use href="#pk-kid" transform="scale(1.3)" style="--shirt:#4dabf7;--half:#4dabf7;--sleeve:#4dabf7;--shorts:#2b2b2b;--skin:#7a4a2e"/></g></g>
+        <g transform="translate(700 284)"><g><animateTransform attributeName="transform" type="translate" values="0 0;70 -14;150 -6;110 4;30 -4;0 0" dur="6s" repeatCount="indefinite"/>
+          <use href="#pk-kid" transform="scale(1.25)" style="--shirt:#f3efe6;--half:#f3efe6;--sleeve:#f3efe6;--shorts:#3b5bdb;--skin:#9a6a48"/></g></g>
+        <g transform="translate(975 266)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 8;0 -4;0 6;0 0" dur="6s" repeatCount="indefinite"/>
+          <g transform="scale(1.3)">
+            <path d="M-3 -12 L-6 0 M3 -12 L6 0" stroke="#7a4a2e" stroke-width="3.2" stroke-linecap="round"/><rect x="-6.5" y="-18" width="13" height="7" rx="2" fill="#1b1b1b"/>
+            <rect x="-7" y="-33" width="14" height="16" rx="4" fill="#40c057"/><path d="M-7 -30 L-16 -38 M7 -30 L16 -38" stroke="#40c057" stroke-width="4" stroke-linecap="round"/>
+            <circle cy="-39" r="5.5" fill="#8d5a3b"/><path d="M-5.5 -41 q5.5 -6 11 0z" fill="#1b1b1b"/>
+          </g></g></g>
+        <g transform="translate(588 270)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 8;0 -10;0 4;0 -6;0 0" dur="5.2s" repeatCount="indefinite"/>
+          <g transform="scale(1.3)">
+            <path d="M-3 -12 L-6 0 M3 -12 L6 0" stroke="#8d5a3b" stroke-width="3.2" stroke-linecap="round"/><rect x="-6.5" y="-18" width="13" height="7" rx="2" fill="#1b1b1b"/>
+            <rect x="-7" y="-33" width="14" height="16" rx="4" fill="#fcc419"/><path d="M-7 -30 L-16 -38 M7 -30 L16 -38" stroke="#fcc419" stroke-width="4" stroke-linecap="round"/>
+            <circle cy="-39" r="5.5" fill="#a26a45"/><path d="M-5.5 -41 q5.5 -6 11 0z" fill="#1b1b1b"/>
+          </g></g></g>
+        <g>
+          <circle r="5" fill="#fff" stroke="#333" stroke-width="1"/><path d="M-2 -1 l2 -2 l2 2 l-1 2 h-2z" fill="#333"/>
+          <animateMotion dur="6s" repeatCount="indefinite" rotate="auto" path="M640 270 Q680 236 712 262 Q760 230 812 268 Q850 236 880 262 Q930 240 968 262 Q800 214 700 250 Q640 244 600 262 Q620 276 640 270"/>
+        </g>
+      </g>
+    </g>
+
+
+    <!-- Kolkata chicken roll stall -->
+    <g class="hit" data-say="Ek ta chicken roll, double egg!">
+      <path d="M1056 140 L1056 262 M1216 140 L1216 262" stroke="#6b5530" stroke-width="4"/>
+      <path d="M1040 146 L1232 146 L1222 126 L1050 126 Z" fill="#9aa4ad"/>
+      <path d="M1070 128 v16 M1094 128 v16 M1118 128 v16 M1142 128 v16 M1166 128 v16 M1190 128 v16 M1210 128 v16" stroke="#7b858e" stroke-width="1.2"/>
+      <rect x="1064" y="150" width="144" height="24" rx="3" fill="#ffd43b"/>
+      <text x="1136" y="160.5" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9.5" font-weight="800" fill="#c92a2a">ফাস্ট ফুড</text>
+      <text x="1136" y="171" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9" font-weight="800" fill="#1f2a37" letter-spacing="2">FAST FOOD</text>
+      <g transform="translate(1104 222)">
+        <rect x="-8" y="-30" width="16" height="22" rx="5" fill="#f3efe6"/>
+        <circle cy="-36" r="6" fill="#8d5a3b"/><path d="M-6 -39 q6 -6 12 0 v-2 q-6 -5 -12 0z" fill="#1b1b1b"/><path d="M-3 -33 q3 2 6 0" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+        <g class="flip-arm"><path d="M6 -24 L20 -18" stroke="#f3efe6" stroke-width="4" stroke-linecap="round"/><path d="M19 -19 L27 -14" stroke="#555" stroke-width="2"/></g>
+      </g>
+      <rect x="1060" y="214" width="152" height="48" rx="3" fill="#7a4b2a"/>
+      <rect x="1060" y="214" width="152" height="6" fill="#5a361e"/>
+      <ellipse cx="1124" cy="212" rx="26" ry="5" fill="#2b2b2b"/><ellipse cx="1124" cy="210" rx="18" ry="3" fill="#e3b46b"/>
+      <g class="steam" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M1116 204 q-4 -6 0 -12"/><path d="M1126 204 q4 -6 0 -12"/><path d="M1134 205 q-3 -5 0 -10"/></g>
+      <path d="M1156 214 L1160 196 L1204 196 L1208 214 Z" fill="#cfe9f5" opacity=".85" stroke="#9cc3d6"/>
+      <path d="M1166 208 q8 -10 16 0z" fill="#f1c27d"/><circle cx="1188" cy="206" r="4" fill="#e9b3d9"/><circle cx="1196" cy="208" r="3.5" fill="#e9b3d9"/><path d="M1176 211 q4 -4 8 0" stroke="#69a84f" stroke-width="2" fill="none"/>
+      <rect x="1146" y="200" width="5" height="14" rx="2" fill="#d6453d"/><rect x="1152" y="202" width="5" height="12" rx="2" fill="#2f9e44"/>
+      <rect x="1062" y="221" width="148" height="40" rx="2" fill="#1f2a37" stroke="#8a6a3b" stroke-width="1.5"/><path d="M1137 225 V257" stroke="#8a6a3b" stroke-width=".8"/>
+      <text x="1067" y="232" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#f3efe6">EGG ROLL</text><text x="1133" y="232" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#f3efe6">₹50</text><text x="1141" y="232" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#f3efe6">CHOWMEIN</text><text x="1205" y="232" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#f3efe6">₹60</text>
+      <text x="1067" y="244" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ffd43b">CHICKEN ROLL</text><text x="1133" y="244" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ffd43b">₹80</text><text x="1141" y="244" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ffd43b">MOGLAI</text><text x="1205" y="244" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ffd43b">₹90</text>
+      <text x="1067" y="256" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ff922b">MUTTON BIRYANI</text><text x="1133" y="256" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ff922b">₹220</text><text x="1141" y="256" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ff922b">FISH FRY</text><text x="1205" y="256" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ff922b">₹70</text>
+      <g transform="translate(1236 270) scale(1.25)">
+        <path d="M-3 -12 L-4 0 M3 -12 L4 0" stroke="#7a4a2e" stroke-width="3" stroke-linecap="round"/>
+        <rect x="-7" y="-32" width="14" height="20" rx="4" fill="#5c7cfa"/>
+        <path d="M-6 -26 L-13 -24" stroke="#5c7cfa" stroke-width="3" stroke-linecap="round"/><rect x="-18" y="-30" width="5" height="10" rx="1.5" fill="#f3efe6"/><rect x="-18" y="-31" width="5" height="3" rx="1.5" fill="#d9a066"/>
+        <circle cy="-38" r="5.5" fill="#a26a45"/><path d="M-5.5 -40 q5.5 -7 11 0 q-5 -3 -11 0" fill="#1b1b1b"/>
+      </g>
+    </g>
+
+    <!-- the biryani handi, sealed with dough and a red cloth, on the stall counter -->
+    <g class="hit" data-say="Mutton biryani, aloo-o ache!" transform="translate(1080 214) scale(.8) translate(-1041 -250)">
+      
+      <defs><linearGradient id="pk-copper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a3d12"/><stop offset=".4" stop-color="#d9823a"/><stop offset=".6" stop-color="#f0a95c"/><stop offset="1" stop-color="#8a4616"/></linearGradient></defs>
+      <ellipse cx="1041" cy="238" rx="17" ry="12" fill="url(#pk-copper)"/>
+      <rect x="1032" y="222" width="18" height="7" rx="2" fill="url(#pk-copper)"/>
+      <path d="M1030 223 Q1041 210 1052 223 Z" fill="#c92a2a"/><path d="M1030 223 H1052" stroke="#f1e3c8" stroke-width="2"/><path d="M1033 226 Q1041 228 1049 226" stroke="#fff" stroke-width="1"/>
+      <g class="steam" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"><path d="M1037 214 q-3 -5 0 -10"/><path d="M1045 215 q3 -5 0 -10"/></g>
+    </g>
+    <!-- uncle with the newspaper and a bhar of cha, under a tree -->
+    <g>
+      <rect x="1446" y="140" width="16" height="114" fill="#6b4a2f"/>
+      <g class="sway" style="fill:var(--pk-tree2)"><circle cx="1454" cy="120" r="54"/><circle cx="1404" cy="140" r="38"/><circle cx="1504" cy="142" r="40"/><circle cx="1450" cy="86" r="34"/></g>
+      <g class="hit" data-say="East Bengal jitbe, dekhben!">
+        <rect x="1322" y="248" width="110" height="7" rx="2" fill="#8a5a2f"/><rect x="1322" y="232" width="110" height="6" rx="2" fill="#8a5a2f"/>
+        <path d="M1330 255 v20 M1424 255 v20" stroke="#5a3b1f" stroke-width="4"/>
+        <g transform="translate(1372 248)">
+          <path d="M-6 0 L-14 0 L-16 24 M6 0 L-2 0 L-4 24" stroke="#f3efe6" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <rect x="-2" y="-30" width="18" height="30" rx="6" fill="#f3efe6"/>
+          <circle cx="8" cy="-38" r="7" fill="#9a6a48"/><path d="M1 -41 q7 -6 14 0" stroke="#d9d9d9" stroke-width="3" fill="none"/>
+          <g transform="translate(-26 -40)">
+            <rect x="0" y="0" width="22" height="30" fill="#f1f1ec" stroke="#c9c9c0" stroke-width=".8"/>
+            <g class="page-flip"><rect x="22" y="0" width="22" height="30" fill="#f8f8f3" stroke="#c9c9c0" stroke-width=".8"/><path d="M25 12 h16 M25 16 h16 M25 20 h12 M25 24 h16" stroke="#9aa0a6" stroke-width="1.2"/><text x="33" y="8" text-anchor="middle" font-size="5.5" font-weight="800" fill="#1f2a37" font-family="Inter, system-ui, sans-serif">খবর</text></g>
+            <rect x="3" y="4" width="16" height="6" fill="#d9480f" opacity=".8"/><path d="M3 14 h16 M3 18 h16 M3 22 h10 M3 26 h16" stroke="#9aa0a6" stroke-width="1.2"/>
+          </g>
+        </g>
+        <g transform="translate(1416 242)">
+          <path d="M-5 0 L-6 -9 h12 L5 0 Z" fill="#b5532f"/><ellipse cx="0" cy="-9" rx="6" ry="1.6" fill="#7a3a1f"/>
+          <g class="steam" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"><path d="M-2 -12 q-3 -4 0 -8"/><path d="M2 -12 q3 -4 0 -8"/></g>
+        </g>
+      </g>
+      <g class="hit dog" data-say="bhou bhou!">
+        <ellipse class="dog-shadow" cx="2" cy="0" rx="15" ry="3" fill="#000" opacity=".18"/>
+        <g transform="scale(.95)">
+        <g class="dog-sleep">
+          <g class="dog-breathe">
+            <path d="M18 -4 q8 2 6 -6 q-2 -5 -7 -2" fill="none" stroke="#c98c4f" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="2" cy="-7.5" rx="19" ry="8.5" fill="#c98c4f"/>
+            <ellipse cx="8" cy="-11" rx="9" ry="4" fill="#b97a3e" opacity=".6"/>
+            <ellipse cx="-12" cy="-6" rx="7" ry="5.5" fill="#c98c4f"/>
+            <path d="M-17 -4 L-24 -2 Q-25 0 -22 0 L-15 -1 Z" fill="#d9a066"/><circle cx="-23.5" cy="-1.2" r="1.3" fill="#1b1b1b"/>
+            <path d="M-13 -10 L-9 -15 L-8 -9 Z" fill="#a8682f"/>
+            <path d="M-15 -6.5 q2 1.2 4 0" stroke="#3b2415" stroke-width="1" fill="none"/>
+          </g>
+          <g class="dog-zz"><text x="-28" y="-18" font-family="Inter, system-ui, sans-serif" font-size="9" fill="#556">z</text><text x="-34" y="-28" font-family="Inter, system-ui, sans-serif" font-size="7" fill="#556">z</text></g>
+        </g>
+        <g class="dog-sit" style="display:none">
+          <path class="dog-wag" d="M-12 -2 q-9 1 -12 -7" fill="none" stroke="#c98c4f" stroke-width="3.6" stroke-linecap="round"/>
+          <ellipse cx="-5" cy="-7" rx="10" ry="7.5" fill="#c98c4f"/>
+          <path d="M-12 -6 C-14 -16 -4 -28 6 -30 C12 -30 14 -24 12 -16 C10 -8 4 -2 -4 0 Z" fill="#c98c4f"/>
+          <path d="M8 -28 C13 -26 13 -18 10 -12 C8 -16 7 -22 8 -28 Z" fill="#f3e3c8"/>
+          <path d="M5 -14 L6 0 M10 -14 L10.5 0" stroke="#b9793a" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M-8 -1 h7" stroke="#b9793a" stroke-width="3.4" stroke-linecap="round"/>
+          <g><path class="dog-ear" d="M4 -39 L5 -48 L9 -41 Z" fill="#a8682f"/><path class="dog-ear" d="M8 -40 L11 -48 L13 -40 Z" fill="#a8682f"/><ellipse cx="9" cy="-35" rx="7" ry="6" fill="#c98c4f"/><path d="M13 -37.5 L21 -34.5 Q22.5 -32.5 20 -31.5 L12 -30.5 Z" fill="#d9a066"/><circle cx="21" cy="-34" r="1.7" fill="#1b1b1b"/><circle cx="11.5" cy="-36.5" r="1.2" fill="#1b1b1b"/><circle cx="11.9" cy="-36.9" r=".4" fill="#fff"/></g>
+        </g>
+        <g class="dog-run" style="display:none">
+          <path class="dog-tail" d="M-17 -19 q-9 -5 -6 -14 q4 -6 8 -1" fill="none" stroke="#c98c4f" stroke-width="3.8" stroke-linecap="round"/>
+          <path class="dogleg l2" d="M-12 -14 q-4 7 -2 14" stroke="#a8682f" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+          <path class="dogleg fr" d="M9 -13 L10 0" stroke="#a8682f" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M-18 -18 C-16 -26 6 -27 14 -22 C18 -20 18 -12 14 -10 C4 -8 -12 -8 -18 -12 Z" fill="#c98c4f"/>
+          <path d="M11 -21 C16 -19 16 -12 12 -10 C10 -13 9.5 -17 11 -21 Z" fill="#f3e3c8"/>
+          <path class="dogleg" d="M-11 -14 q-4 7 -2 14" stroke="#b9793a" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+          <path class="dogleg l2 fr" d="M12 -13 L13 0" stroke="#b9793a" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M12 -22 L17 -28" stroke="#c98c4f" stroke-width="7" stroke-linecap="round"/>
+          <g><path class="dog-ear" d="M15 -34 L16 -43 L20 -36 Z" fill="#a8682f"/><path class="dog-ear" d="M19 -35 L22 -43 L24 -35 Z" fill="#a8682f"/><ellipse cx="20" cy="-30" rx="7" ry="6" fill="#c98c4f"/><path d="M24 -32.5 L32 -29.5 Q33.5 -27.5 31 -26.5 L23 -25.5 Z" fill="#d9a066"/><circle cx="32" cy="-29" r="1.7" fill="#1b1b1b"/><circle cx="22.5" cy="-31.5" r="1.2" fill="#1b1b1b"/><circle cx="22.9" cy="-31.9" r=".4" fill="#fff"/><path class="dog-tongue" d="M27 -26 q0.5 5 3 2.5 l-.5 -3 z" fill="#ff8fa3"/></g>
+        </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- street lamps -->
+    <g><path d="M470 304 V206 q0 -10 10 -10 h10" stroke="#444" stroke-width="3" fill="none"/><circle cx="492" cy="198" r="5" style="fill:var(--pk-lamp)"/>
+       <path d="M1290 304 V200 q0 -10 -10 -10 h-10" stroke="#444" stroke-width="3" fill="none"/><circle cx="1268" cy="192" r="5" style="fill:var(--pk-lamp)"/></g>
+
+    <!-- cha dokan beside the tree: a proper tea stall, with friends at adda on the bench in front -->
+    <g class="hit adda" data-say="Ar ek bhar cha, dada!">
+      <path d="M1496 140 L1496 262 M1656 140 L1656 262" stroke="#6b5530" stroke-width="4"/>
+      <path d="M1480 146 L1672 146 L1662 126 L1490 126 Z" fill="#8f7a5a"/>
+      <path d="M1510 128 v16 M1534 128 v16 M1558 128 v16 M1582 128 v16 M1606 128 v16 M1630 128 v16 M1650 128 v16" stroke="#6e5c40" stroke-width="1.2"/>
+      <rect x="1504" y="150" width="144" height="24" rx="3" fill="#f3ead6" stroke="#c92a2a" stroke-width="1.2"/>
+      <text x="1576" y="161" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9.5" font-weight="800" fill="#c92a2a">চায়ের দোকান</text>
+      <text x="1576" y="171" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="8" font-weight="800" fill="#1f2a37" letter-spacing="1.5">CHA · TOAST · BISCUIT</text>
+      <g transform="translate(1550 222)">
+        <rect x="-8" y="-30" width="16" height="22" rx="5" fill="#f3efe6"/><path d="M-8 -28 L8 -14" stroke="#c92a2a" stroke-width="2.6"/>
+        <circle cy="-36" r="6" fill="#8d5a3b"/><path d="M-6 -39 q6 -6 12 0 v-2 q-6 -5 -12 0z" fill="#1b1b1b"/><path d="M-3 -33 q3 2 6 0" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+        <path d="M6 -26 L14 -40" stroke="#f3efe6" stroke-width="4" stroke-linecap="round"/>
+        <path d="M10 -44 Q12 -52 20 -50 L24 -44 Z" fill="#c9ced3"/><path d="M24 -46 l6 -2" stroke="#c9ced3" stroke-width="2"/>
+        <path d="M30 -47 Q33 -30 32 -12" stroke="#c98a3a" stroke-width="1.6" fill="none"/>
+        <path d="M29 -12 l1 -6 h5 l1 6z" fill="#b5532f"/>
+      </g>
+      <rect x="1500" y="214" width="152" height="48" rx="3" fill="#7a4b2a"/><rect x="1500" y="214" width="152" height="6" fill="#5a361e"/>
+      <rect x="1510" y="204" width="20" height="10" rx="2" fill="#3a3a3a"/><rect x="1513" y="207" width="14" height="3" fill="#ff6b1a"/>
+      <path d="M1511 204 Q1512 190 1520 189 Q1528 190 1529 204 Z" fill="#c9ced3"/><path d="M1529 197 l7 -4" stroke="#c9ced3" stroke-width="2"/><path d="M1513 192 q7 -7 14 0" stroke="#7d8790" stroke-width="1.4" fill="none"/>
+      <g class="steam" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"><path d="M1518 186 q-3 -5 0 -10"/><path d="M1524 186 q3 -5 0 -10"/></g>
+      <g opacity=".9"><rect x="1584" y="198" width="14" height="16" rx="2" fill="#cfe9f5" stroke="#9cc3d6" stroke-width=".6"/><rect x="1602" y="198" width="14" height="16" rx="2" fill="#cfe9f5" stroke="#9cc3d6" stroke-width=".6"/><rect x="1620" y="198" width="14" height="16" rx="2" fill="#cfe9f5" stroke="#9cc3d6" stroke-width=".6"/></g>
+      <g fill="#d9a066"><circle cx="1589" cy="207" r="2.6"/><circle cx="1594" cy="210" r="2.6"/><rect x="1605" y="203" width="8" height="8" rx="1"/><circle cx="1625" cy="208" r="2.4" fill="#f1c27d"/><circle cx="1630" cy="205" r="2.4" fill="#f1c27d"/></g>
+      <g fill="#b5532f"><path d="M1638 214 l1 -6 h6 l1 6z"/><path d="M1639 208 l1 -5 h4 l1 5z"/><path d="M1640 203 l1 -4 h2 l1 4z"/></g>
+      <rect x="1502" y="221" width="148" height="40" rx="2" fill="#1f2a37" stroke="#8a6a3b" stroke-width="1.5"/><path d="M1577 225 V257" stroke="#8a6a3b" stroke-width=".8"/>
+      <text x="1507" y="232" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#f3efe6">CHA</text><text x="1573" y="232" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#f3efe6">₹10</text><text x="1581" y="232" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#f3efe6">TOAST</text><text x="1645" y="232" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#f3efe6">₹20</text>
+      <text x="1507" y="244" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ffd43b">LEBU CHA</text><text x="1573" y="244" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ffd43b">₹15</text><text x="1581" y="244" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ffd43b">BISCUIT</text><text x="1645" y="244" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ffd43b">₹5</text>
+      <text x="1507" y="256" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ff922b">MALAI CHA</text><text x="1573" y="256" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ff922b">₹25</text><text x="1581" y="256" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ff922b">OMELETTE</text><text x="1645" y="256" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.8" font-weight="700" fill="#ff922b">₹30</text>
+      <g transform="translate(0 24)">
+      <ellipse cx="1600" cy="304" rx="96" ry="5" fill="#000" opacity=".12"/>
+      <rect x="1520" y="284" width="86" height="4" rx="1.5" fill="#8a5a2f"/><path d="M1524 288 v14 M1602 288 v14" stroke="#5a3b1f" stroke-width="3"/>
+      <rect x="1630" y="286" width="16" height="16" rx="2" fill="#a8432a"/><path d="M1630 291 h16 M1630 296 h16" stroke="#7d2f1c" stroke-width=".8"/>
+      <g class="adda-p"><path d="M1544 284 L1546 298" stroke="#2b2b2b" stroke-width="4.2" stroke-linecap="round"/><path d="M1534 283 L1544 284" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/><rect x="1528" y="262" width="12" height="21" rx="4" fill="#4c6ef5"/><g class="adda-arm"><path d="M1536 266 L1545 273" stroke="#4c6ef5" stroke-width="3.6" stroke-linecap="round"/><path d="M1544 269 l1.5 5 h3 l1.5 -5 z" fill="#b5532f"/></g><g class="adda-head"><circle cx="1535" cy="256" r="5.6" fill="#8d5a3b"/><path d="M1529.4 255 q5.6 -7.5 11.2 0 q-5 -3 -11.2 0" fill="#1b1b1b"/></g></g>
+      <g class="adda-p"><path d="M1570 284 L1572 298" stroke="#f3efe6" stroke-width="4.2" stroke-linecap="round"/><path d="M1560 283 L1570 284" stroke="#f3efe6" stroke-width="6" stroke-linecap="round"/><rect x="1554" y="262" width="12" height="21" rx="4" fill="#f3efe6"/><g class="adda-arm"><path d="M1562 266 L1571 273" stroke="#f3efe6" stroke-width="3.6" stroke-linecap="round"/><path d="M1570 269 l1.5 5 h3 l1.5 -5 z" fill="#b5532f"/></g><g class="adda-head"><circle cx="1561" cy="256" r="5.6" fill="#a26a45"/><path d="M1555.4 255 q5.6 -7.5 11.2 0 q-5 -3 -11.2 0" fill="#d9d9d9"/></g></g>
+      <g class="adda-p"><path d="M1578 284 L1576 298" stroke="#5c4a3a" stroke-width="4.2" stroke-linecap="round"/><path d="M1588 283 L1578 284" stroke="#5c4a3a" stroke-width="6" stroke-linecap="round"/><rect x="1582" y="262" width="12" height="21" rx="4" fill="#2f9e44"/><g class="adda-arm"><path d="M1586 266 L1577 273" stroke="#2f9e44" stroke-width="3.6" stroke-linecap="round"/><path d="M1578 269 l-1.5 5 h-3 l-1.5 -5 z" fill="#b5532f"/></g><g class="adda-head"><circle cx="1587" cy="256" r="5.6" fill="#7a4a2e"/><path d="M1581.4 255 q5.6 -7.5 11.2 0 q-5 -3 -11.2 0" fill="#1b1b1b"/></g></g>
+      <g class="adda-p"><path d="M1628 286 L1626 300" stroke="#1f3a5f" stroke-width="4.2" stroke-linecap="round"/><path d="M1638 285 L1628 286" stroke="#1f3a5f" stroke-width="6" stroke-linecap="round"/><rect x="1632" y="264" width="12" height="21" rx="4" fill="#e8590c"/><g class="adda-arm"><path d="M1636 268 L1627 275" stroke="#e8590c" stroke-width="3.6" stroke-linecap="round"/><path d="M1628 271 l-1.5 5 h-3 l-1.5 -5 z" fill="#b5532f"/></g><g class="adda-head"><circle cx="1637" cy="258" r="5.6" fill="#9a6a48"/><path d="M1631.4 257 q5.6 -7.5 11.2 0 q-5 -3 -11.2 0" fill="#1b1b1b"/></g></g>
+      </g>
+    </g>
+
+    </g>
+  </svg>
+  <div class="park__tv" hidden><button class="park__tvbtn" type="button" aria-label="Play tonight's silent films"><span>&#9654; play tonight&#8217;s silent films</span></button></div>
+  <div class="park__tvctl" hidden><button type="button" class="park__snd">&#128264; sound on</button><button type="button" class="park__next">next &#9197;</button></div>
+  </div></div>
+  <div class="park__bar">
+    <button class="park__plant" type="button">&#127804; Plant a flower</button>
+    <small class="park__count">or tap anywhere on the grass</small>
+  </div>
+  <input class="park__slide" type="range" min="0" max="1000" value="0" aria-label="Slide along the park">
+  <div class="park__copy">&copy; {{ site.time | date: '%Y' }} {{ site.name | default: site.title }}</div>
+</div>
+<script>
+(function () {
+  var park = document.getElementById('park'); if (!park) return;
+  var svg = park.querySelector('svg'), stage = park.querySelector('.park__stage');
+  var say = park.querySelector('.park__say'), count = park.querySelector('.park__count');
+  /* phones: the slider and the row's own swipe move together */
+  var scroller = park.querySelector('.park__scroll'), slide = park.querySelector('.park__slide');
+  function room() { return scroller.scrollWidth - scroller.clientWidth; }
+  slide.addEventListener('input', function () { scroller.scrollLeft = room() * slide.value / 1000; });
+  scroller.addEventListener('scroll', function () { var r = room(); if (r > 0) slide.value = Math.round(scroller.scrollLeft / r * 1000); }, { passive: true });
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var h = new Date().getHours(), q = new URLSearchParams(location.search).get('tod');
+  var tod = q || (h >= 6 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'dusk' : 'night');
+  park.setAttribute('data-tod', tod);
+  var T = {
+    day:   { s1: '#a8dcff', s2: '#e9f7ff', far: '#b9c7d8', bridge: '#8fa3ba', win: '#ffffff', 'win-o': '0', tree: '#7fb069', tree2: '#5e9c4b', grass: '#9fd36b', grass2: '#8cc75a', mud: '#c8b27a', road: '#9aa0a8', sun: '#ffe066', 'sun-o': '1', lamp: '#d0d0d0', bird: '#3d4a5c' },
+    dusk:  { s1: '#f7a76c', s2: '#ffe3c2', far: '#c58a7a', bridge: '#9a6a62', win: '#ffd88a', 'win-o': '.9', tree: '#6f8f55', tree2: '#557a40', grass: '#8cc05b', grass2: '#7ab14d', mud: '#b99a66', road: '#8d7f7a', sun: '#ff8a3d', 'sun-o': '.9', lamp: '#ffe29a', bird: '#4a3328' },
+    night: { s1: '#101a3d', s2: '#2a3a6b', far: '#1d2748', bridge: '#46557f', win: '#ffd88a', 'win-o': '1', tree: '#2c4a3a', tree2: '#24402f', grass: '#3f6b3a', grass2: '#365e32', mud: '#4d5a3a', road: '#2f3446', sun: '#000', 'sun-o': '0', lamp: '#ffe9a8', bird: '#c9d3ea' }
+  }[tod];
+  Object.keys(T).forEach(function (k) { park.style.setProperty('--pk-' + k, T[k]); });
+
+  function bubble(text, cx, cy) {
+    var r = park.getBoundingClientRect();
+    say.textContent = text; say.style.left = (cx - r.left) + 'px'; say.style.top = (cy - r.top - 8) + 'px';
+    say.classList.remove('on'); void say.offsetWidth; say.classList.add('on');
+  }
+  park.querySelectorAll('.hit').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = g.getBoundingClientRect();
+      bubble(g.getAttribute('data-say'), b.left + b.width / 2, b.top);
+      if (g.classList.contains('dog')) dogPoke();
+    });
+  });
+
+  /* the dog: naps, wakes up, sits and wags, wanders, does zoomies with little jumps, naps again */
+  var dogG = park.querySelector('.dog'), sleepG = park.querySelector('.dog-sleep'), sitG = park.querySelector('.dog-sit'), runG = park.querySelector('.dog-run'), shadowG = park.querySelector('.dog-shadow');
+  var HOME = [1396, 302];
+  var dog = { x: 1396, y: 302, dir: 1, state: 'sleep', path: [], speed: 45, until: 0, jump: null, nextJump: 0 }, dogLast = 0, dogOn = false;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function hop(t, h) { dog.jump = { t0: t, dur: h > 18 ? 520 : 420, h: h }; }
+  function dogDraw(t) {
+    var jy = 0;
+    if (dog.jump) { var p = (t - dog.jump.t0) / dog.jump.dur; if (p >= 1) dog.jump = null; else jy = -Math.sin(Math.PI * p) * dog.jump.h; }
+    dogG.setAttribute('transform', 'translate(' + dog.x.toFixed(1) + ' ' + (dog.y + jy).toFixed(1) + ')');
+    shadowG.setAttribute('transform', 'translate(0 ' + (-jy).toFixed(1) + ') scale(' + (1 + jy / 40).toFixed(2) + ' 1)');
+    var st = dog.state;
+    sleepG.style.display = st === 'sleep' ? '' : 'none';
+    sitG.style.display = st === 'sit' && !dog.jump ? '' : 'none';
+    runG.style.display = st === 'walk' || st === 'run' || dog.jump ? '' : 'none';
+    sitG.setAttribute('transform', 'scale(' + dog.dir + ' 1)'); runG.setAttribute('transform', 'scale(' + dog.dir + ' 1)');
+    runG.classList.toggle('moving', st === 'walk' || st === 'run'); runG.classList.toggle('running', st === 'run'); runG.classList.toggle('air', !!dog.jump);
+  }
+  function dogPlan(fast) {
+    var n = fast ? Math.ceil(rnd(3, 6)) : Math.ceil(rnd(1, 3));
+    dog.path = []; for (var i = 0; i < n; i++) dog.path.push([rnd(480, 1700), rnd(294, 330)]);
+    dog.speed = fast ? rnd(150, 190) : rnd(40, 65); dog.state = fast ? 'run' : 'walk'; dog.nextJump = 0;
+  }
+  function sit(t, ms, then) { dog.state = 'sit'; dog.until = t + ms; dog.next = then; }
+  function dogPoke() {
+    if (reduce) return;
+    var t = performance.now();
+    if (dog.state === 'sleep' || dog.state === 'sit') { sit(t, 900, 'run'); hop(t, 16); setTimeout(function () { hop(performance.now(), 20); }, 450); }
+    else { hop(t, 22); dog.speed = 190; dog.state = 'run'; }
+    dogDraw(t);
+  }
+  function dogTick(t) {
+    if (!dogOn) return;
+    var dt = Math.min(.05, (t - (dogLast || t)) / 1000); dogLast = t;
+    if (dog.state === 'sleep' && t > dog.until) { sit(t, rnd(1200, 2600), 'move'); hop(t, 8); }
+    else if (dog.state === 'sit' && t > dog.until && !dog.jump) {
+      var r = Math.random();
+      if (dog.next === 'sleep') { dog.state = 'sleep'; dog.until = t + rnd(7000, 13000); }
+      else if (dog.next === 'run') dogPlan(true);
+      else dogPlan(r < .45);
+    }
+    else if (dog.state === 'walk' || dog.state === 'run') {
+      var g = dog.path[0], dx = g[0] - dog.x, dy = g[1] - dog.y, d = Math.sqrt(dx * dx + dy * dy), step = dog.speed * dt;
+      dog.dir = dx >= 0 ? 1 : -1;
+      if (dog.state === 'run' && !dog.jump && t > dog.nextJump) { if (dog.nextJump) hop(t, rnd(10, 22)); dog.nextJump = t + rnd(700, 1700); }
+      if (d <= step) { dog.x = g[0]; dog.y = g[1]; dog.path.shift();
+        if (!dog.path.length) {
+          if (dog.home) { dog.home = false; sit(t, 900, 'sleep'); }
+          else if (dog.state === 'run' || Math.random() < .5) { dog.home = true; dog.path = [[HOME[0] + rnd(-10, 10), HOME[1]]]; dog.state = 'walk'; dog.speed = rnd(45, 60); }
+          else sit(t, rnd(1000, 2400), 'move');
+        } }
+      else { dog.x += dx / d * step; dog.y += dy / d * step; }
+    }
+    dogDraw(t);
+    requestAnimationFrame(dogTick);
+  }
+  dog.until = performance.now() + rnd(2500, 5000); dogDraw(performance.now());
+
+  /* the visitors' garden: plant anywhere on the grass, one flower per page load, the newest 70 stay */
+  var garden = park.querySelector('#pk-garden'), MAX = 70, KEY = 'park-garden-v2', DB = (park.getAttribute('data-garden') || '').replace(/\/+$/, '');
+  var planted = false, flowers = [];
+  var KINDS = [
+    { petals: 10, r: 7, pr: 5, c: '#ff9f1c', c2: '#f76707', mid: '#c2410c' },
+    { petals: 5, r: 7, pr: 6, c: '#e03131', c2: '#c92a2a', mid: '#ffd43b' },
+    { petals: 8, r: 6, pr: 4.5, c: '#ffffff', c2: '#f1f3f5', mid: '#fab005' },
+    { petals: 6, r: 6, pr: 5, c: '#f783ac', c2: '#e64980', mid: '#fff3bf' },
+    { petals: 5, r: 5, pr: 4, c: '#9775fa', c2: '#7048e8', mid: '#fff' }
+  ];
+  function flowerNode(f, fresh) {
+    var K = KINDS[f.k % KINDS.length], sc = .6 + (f.y - 222) / 110 * .55, hgt = (16 + (Math.round(f.x) % 3) * 4) * sc, x = f.x, y = f.y, cy = y - hgt;
+    var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'flower' + (fresh ? '' : ' old'));
+    var h = '<path d="M' + x + ' ' + y + ' q' + ((Math.round(x) % 2) ? 2 : -2) + ' ' + (-hgt / 2) + ' 0 ' + (-hgt) + '" stroke="#2f7d32" stroke-width="' + (2 * sc).toFixed(2) + '" fill="none"/><path d="M' + x + ' ' + (y - hgt * .4) + ' q' + (6 * sc) + ' ' + (-6 * sc) + ' ' + (10 * sc) + ' ' + (-2 * sc) + ' q' + (-5 * sc) + ' ' + (4 * sc) + ' ' + (-10 * sc) + ' ' + (2 * sc) + '" fill="#40a040"/>';
+    for (var p = 0; p < K.petals; p++) { var a = p / K.petals * Math.PI * 2; h += '<circle cx="' + (x + Math.cos(a) * K.r * sc).toFixed(1) + '" cy="' + (cy + Math.sin(a) * K.r * sc).toFixed(1) + '" r="' + (K.pr * sc).toFixed(2) + '" fill="' + (p % 2 ? K.c2 : K.c) + '"/>'; }
+    h += '<circle cx="' + x + '" cy="' + cy.toFixed(1) + '" r="' + (3.2 * sc).toFixed(2) + '" fill="' + K.mid + '"/>';
+    g.innerHTML = h; return g;
+  }
+  function render(newest) {
+    flowers = flowers.slice(-MAX); garden.textContent = '';
+    flowers.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (f) { garden.appendChild(flowerNode(f, f === newest)); });
+  }
+  function label() {
+    var n = flowers.length;
+    count.textContent = planted ? 'Thank you! ' + n + ' flower' + (n === 1 ? '' : 's') + ' in bloom. One flower per visit.' : (n ? n + ' flower' + (n === 1 ? '' : 's') + ' planted by visitors · ' : '') + 'tap anywhere on the grass';
+    park.classList.toggle('can-plant', !planted);
+    plantBtn.disabled = planted; plantBtn.style.opacity = planted ? '.55' : '';
+  }
+  function loadLocal() { try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; } }
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(flowers.slice(-MAX))); } catch (e) {} }
+  function clean(v) { return v && isFinite(v.x) && isFinite(v.y) && v.x >= 0 && v.x <= 1800 && v.y >= 222 && v.y <= 340 ? { x: Math.round(+v.x), y: Math.round(+v.y), k: (+v.k || 0) % 5 } : null; }
+  function loadShared() {
+    if (!DB || !window.fetch) return;
+    fetch(DB + '/flowers.json?orderBy=%22%24key%22&limitToLast=' + MAX).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d) return; var mine = planted ? flowers[flowers.length - 1] : null;
+      flowers = Object.keys(d).sort().map(function (k) { return clean(d[k]); }).filter(Boolean);
+      if (mine && !flowers.some(function (f) { return f.x === mine.x && f.y === mine.y; })) flowers.push(mine);
+      render(null); label();
+    }).catch(function () {});
+  }
+  function plantAt(x, y) {
+    if (planted) return;
+    var f = clean({ x: x, y: y, k: Math.floor(Math.random() * KINDS.length) }); if (!f) return;
+    planted = true; flowers.push(f); render(f); label();
+    if (DB && window.fetch) fetch(DB + '/flowers.json', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ x: f.x, y: f.y, k: f.k, t: { '.sv': 'timestamp' } }) }).catch(function () {});
+    else saveLocal();
+  }
+  var plantBtn = park.querySelector('.park__plant');
+  flowers = DB ? [] : loadLocal(); render(null); label(); loadShared();
+  svg.addEventListener('click', function (e) {
+    if (!svg.getScreenCTM) return;
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    if (planted) return;
+    if (p.y < 224) return; plantAt(p.x, Math.min(336, p.y));
+  });
+  plantBtn.addEventListener('click', function () {
+    var vb = svg.getBoundingClientRect(), m = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint();
+    pt.x = vb.left; pt.y = vb.top; var l = pt.matrixTransform(m).x; pt.x = vb.right; var r = pt.matrixTransform(m).x;
+    plantAt(rnd(Math.max(10, l + 30), Math.min(1790, r - 30)), rnd(300, 334));
+  });
+
+  /* the open-air screen: early silent films, muted until asked */
+  var list = [];
+  try { list = JSON.parse(park.getAttribute('data-trailers')).filter(function (x) { return x && x.id; }); } catch (e) { list = []; }
+  var tv = park.querySelector('.park__tv'), ctl = park.querySelector('.park__tvctl'), btn = tv.querySelector('.park__tvbtn');
+  var banner = park.querySelector('#pk-banner'), screen = park.querySelector('#pk-screen'), snd = ctl.querySelector('.park__snd');
+  var idx = 0, player = null, muted = true, started = false, fails = 0;
+  function place() {
+    var sr = screen.getBoundingClientRect(), st = stage.getBoundingClientRect();
+    tv.style.left = (sr.left - st.left) + 'px'; tv.style.top = (sr.top - st.top) + 'px';
+    tv.style.width = sr.width + 'px'; tv.style.height = sr.height + 'px';
+    var g = 6;
+    ctl.style.left = (sr.left - st.left + g) + 'px'; ctl.style.top = (sr.top - st.top + g) + 'px';
+  }
+  function title(i) {
+    banner.textContent = 'NOW SHOWING · ' + list[i].t.toUpperCase();
+    var fs = 13; banner.setAttribute('font-size', fs);
+    try { while (banner.getComputedTextLength() > 312 && fs > 6) { fs -= .5; banner.setAttribute('font-size', fs); } } catch (e) {}
+  }
+  function poster(i) {
+    var old = tv.querySelector('img'); if (old) old.remove();
+    if (!list[i].p || tv.classList.contains('playing')) return;
+    var im = document.createElement('img'); im.src = list[i].p; im.alt = ''; im.referrerPolicy = 'no-referrer'; tv.insertBefore(im, btn);
+  }
+  function sndLabel() { snd.innerHTML = muted ? '&#128264; sound on' : '&#128263; mute'; }
+  function toggleSound() { if (!player || !player.mute) return; if (muted) { player.unMute(); muted = false; } else { player.mute(); muted = true; } sndLabel(); }
+  function byId(id) { for (var k = 0; k < list.length; k++) if (list[k].id === id) return k; return -1; }
+  function next() {
+    if (player && player.nextVideo) { player.nextVideo(); return; }
+    idx = (idx + 1) % list.length; title(idx);
+    var f = tv.querySelector('iframe'); if (f) f.src = src(idx);
+  }
+  function loadApi(cb) {
+    if (window.YT && window.YT.Player) return cb();
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (prev) prev(); cb(); };
+    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) { var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
+  }
+  /* a plain embed that autoplays muted and loops through the whole list by itself;
+     the IFrame API, if it loads, only adds the sound and next buttons and keeps the banner title in step */
+  function src(i) {
+    var rest = list.slice(i + 1).concat(list.slice(0, i + 1)).map(function (x) { return x.id; }).join(',');
+    return 'https://www.youtube-nocookie.com/embed/' + list[i].id + '?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&loop=1&playlist=' + rest + '&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+  }
+  function start() {
+    if (started || !list.length) return; started = true;
+    if (location.protocol === 'file:') { btn.querySelector('span').textContent = 'films play when this page is opened from the web'; return; }
+    var f = document.createElement('iframe');
+    f.src = src(idx); f.title = 'Silent films on the park screen'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.setAttribute('frameborder', '0');
+    f.addEventListener('load', function () { setTimeout(function () { tv.classList.add('playing'); var im = tv.querySelector('img'); if (im) im.remove(); }, 1200); });
+    tv.insertBefore(f, btn);
+    loadApi(function () {
+      player = new YT.Player(f, { events: {
+        onReady: function (e) { e.target.mute(); e.target.playVideo(); },
+        onStateChange: function (e) { if (e.data === 1) { tv.classList.add('playing'); try { var k = byId(e.target.getVideoData().video_id); if (k >= 0 && k !== idx) { idx = k; title(k); } } catch (x) {} } },
+        onError: function (e) { setTimeout(function () { e.target.nextVideo(); }, 800); }
+      } });
+      ctl.hidden = false;
+    });
+    function nudge() { if (player && player.playVideo && player.getPlayerState && player.getPlayerState() !== 1) { player.mute(); player.playVideo(); } }
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) { addEventListener(ev, nudge, { once: true, passive: true }); });
+  }
+  if (list.length) {
+    tv.hidden = false; title(0); poster(0); place();
+    start();
+    addEventListener('resize', place);
+    if (window.ResizeObserver) new ResizeObserver(place).observe(stage);
+    btn.addEventListener('click', function () { if (!started) start(); else toggleSound(); });
+    snd.addEventListener('click', toggleSound);
+    ctl.querySelector('.park__next').addEventListener('click', next);
+  }
+
+  /* start things when the park scrolls into view */
+  new IntersectionObserver(function (es) {
+    var on = es.some(function (e) { return e.isIntersecting; });
+    if (on) {
+      place();
+      start();
+      if (!reduce && !dogOn) { dogOn = true; dogLast = 0; requestAnimationFrame(dogTick); }
+    } else dogOn = false;
+  }, { threshold: 0.15 }).observe(park);
+})();
+</script>

@@ -12,3 +12,6 @@ main:
 
   - title: "Curriculum Vitae"
     url: /cv/
+
+  - title: "Fun Stuff"
+    url: /fun/

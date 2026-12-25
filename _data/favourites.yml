@@ -1,0 +1,18 @@
+# My top 4 films (the four favourites on my Letterboxd profile) for the "Staff picks" display
+# and the open-air cinema in the Fun page's park footer, which plays their trailers.
+# Letterboxd profile pages block automated readers, so keep this list in sync by hand.
+# Title and year are enough; ratings and links come from the Letterboxd export.
+# Optional: rating, note, link, poster (an image URL to use instead), trailer (a YouTube video id).
+- title: Yi Yi
+  year: 2000
+  poster: https://i.pinimg.com/originals/c5/81/8a/c5818a32d530384c11108071e7619bdf.jpg
+  trailer: PxgrzNFwyqY
+- title: Another Year
+  year: 2010
+  trailer: i81cxbYNHks
+- title: A Night of Knowing Nothing
+  year: 2021
+  trailer: Y3PTimpr_W8
+- title: La Bola Negra
+  year: 2026
+  trailer: Yn-UxPIwTsU

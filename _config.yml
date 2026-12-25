@@ -279,3 +279,9 @@ analytics:
   google:
     tracking_id: G-4VKTV7ZDH9
     anonymize_ip: true
+
+# Letterboxd username for the Fun page (synced daily by .github/workflows/letterboxd.yml)
+letterboxd_username: "_sagnik_"
+# Fun page park: shared visitors' garden. Leave empty to keep each visitor's flowers in their own browser,
+# or paste a Firebase Realtime Database URL (e.g. https://your-project-default-rtdb.firebaseio.com).
+garden_db: ""

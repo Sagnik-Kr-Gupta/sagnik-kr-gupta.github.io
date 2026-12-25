@@ -1,0 +1,8 @@
+{% assign f = include.f %}{% assign n = include.i | times: 7 | plus: f.title.size %}{% assign solid = n | modulo: 4 %}
+<button class="case{% if solid == 1 %} solid{% endif %}" type="button" style="--c:{{ f.spine }}" data-title="{{ f.title | escape }}" data-year="{{ f.year }}" data-dir="{{ f.director | escape }}" data-stars="{{ f.stars }}" data-date="{% unless include.fav %}{{ f.watched_label }}{% endunless %}" data-note="{{ f.note | escape }}" data-liked="{% if include.fav %}true{% else %}{{ f.liked }}{% endif %}" data-rewatch="{{ f.rewatch }}" data-cover="{{ f.cover }}" data-link="{{ f.link }}" aria-label="{{ f.title | escape }} ({{ f.year }}){% if f.stars != '' %}, rated {{ f.rating }} of 5{% endif %}">
+  <span class="case__cap">{{ f.year }}</span>
+  <span class="case__still">{% if f.cover != "" %}<img src="{{ f.cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}</span>
+  <span class="case__stripes"><i></i><i></i><i></i></span>
+  <span class="case__body"><span class="case__words"><span class="case__t">{{ f.title | escape }}</span><span class="case__d">{% if f.director != "" %}By {{ f.director | escape }}{% else %}{{ f.year }}{% endif %}</span></span></span>
+  {% if f.stars != "" %}<span class="case__band">{{ f.stars }}{% if f.liked and include.fav == false %} ♥{% endif %}</span>{% elsif include.fav %}<span class="case__band none">♥ top 4</span>{% else %}<span class="case__band none">unrated</span>{% endif %}
+</button>

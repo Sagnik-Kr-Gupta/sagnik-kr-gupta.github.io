@@ -1,0 +1,50 @@
+name: Sync Letterboxd
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # every day at 06:00 IST
+  workflow_dispatch:         # "Run workflow" button in the Actions tab
+  push:
+    paths:
+      - "_data/favourites.yml"        # re-sync when I change my top 4
+      - "_data/letterboxd-export/**"  # or drop in a fresh Letterboxd export
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch recent watches
+        run: python scripts/letterboxd_sync.py
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+
+      - name: Fetch songs for the vinyl player
+        run: python scripts/songs_sync.py
+        env:
+          YT_PLAYLIST_ID: ${{ secrets.YT_PLAYLIST_ID }}
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add _data/letterboxd.json _data/letterboxd_history.json _data/letterboxd_favcache.json
+          [ -f _data/songs.json ] && git add _data/songs.json
+          if git diff --cached --quiet; then
+            echo "No new films."
+          else
+            git commit -m "Sync recent Letterboxd watches and songs"
+            git push
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
