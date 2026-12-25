@@ -191,7 +191,18 @@ body:has(.fn) .page { padding-right:3%; }
 .clam__btns a { background:#ffd43b; color:#1b1b1b; }
 .clam__btns button { background:#343a40; color:#fff; }
 .credit { font-family:var(--ui); font-size:.72em; color:var(--mut); margin-top:1em; }
-@media (max-width:560px) { .clam { grid-template-columns:1fr; } .clam__cover { max-width:240px; margin:0 auto; width:100%; } }
+/* phones: the open case always fits inside the screen; poster and cassette scale with the screen height */
+@media (max-width:560px) {
+  #vhs { max-width:94vw; max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); }
+  .clam { grid-template-columns:1fr; padding:12px; gap:10px; max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); overflow-y:auto; box-sizing:border-box; }
+  .clam__cover { height:min(36vh, 84vw); height:min(36dvh, 84vw); width:auto; max-width:100%; margin:0 auto; }
+  .clam__tape { gap:8px; }
+  .cass { width:min(100%, 22vh * 1.6); width:min(100%, 22dvh * 1.6); margin:0 auto; padding:6%; box-sizing:border-box; }
+  .cass__label { padding:5px 10px 6px; } .cass__label .t { font-size:1.3em; } .cass__label .s { font-size:1.15em; } .cass__label .d { font-size:1em; }
+  .cass__win { margin-top:6%; }
+  .clam__meta { font-size:.8em; } .clam__meta h3 { font-size:1.12em; }
+  .clam__btns { margin-top:6px; } .clam__btns a, .clam__btns button { padding:9px 12px; }
+}
 @media (prefers-reduced-motion: reduce) { .clam, .clam__cover, .reel { animation:none; } .case { transition:none; } }
 
 /* store animations */
