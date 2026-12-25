@@ -290,6 +290,31 @@ body:has(.fn) .page { padding-right:3%; }
   <p class="lede">Outside research, I love football, movies and falling down rabbit holes.</p>
 </header>
 
+<h2 id="movies">Movies</h2>
+<p class="note">My film collection as a corner video store, synced every day from {% if lbuser and lbuser != "" %}<a href="https://letterboxd.com/{{ lbuser }}/">my Letterboxd</a>{% else %}Letterboxd{% endif %}.</p>
+
+<div class="store">
+  <p class="store__neon" aria-label="Sagnik's video">{% assign nl = "Sagnik's video" | split: "" %}{% for ch in nl %}<span aria-hidden="true">{{ ch }}</span>{% endfor %}</p>
+
+  <section class="shelfset shelfset--picks" aria-label="Staff picks: my top 4 films">
+    <p class="shelfset__tag">Staff picks<small>my all-time top 4</small></p>
+    <div class="spines">
+      {% for f in lb.favourites limit:4 %}{% include fun-case.html f=f fav=true i=forloop.index %}{% endfor %}
+    </div>
+    <div class="board"></div>
+  </section>
+
+  <section class="shelfset" aria-label="My last 10 watches">
+    <p class="shelfset__tag">Just returned<small>my last 10 watches, newest first</small></p>
+    <div class="spines">
+      {% for f in lb.films limit:10 %}{% include fun-case.html f=f fav=false i=forloop.index %}{% endfor %}
+    </div>
+    <div class="board"></div>
+  </section>
+  <p class="store__hint">Synced from Letterboxd every morning. Pull any case off the shelf to open it.</p>
+</div>
+{% if lb.tmdb %}<p class="credit">Alternative posters from TMDB. This site uses the TMDB API but is not endorsed or certified by TMDB.</p>{% endif %}
+
 <h2 id="football">Football</h2>
 <p class="lede">I love football. Arsenal is the club I chose; East Bengal is the club I was born into.</p>
 <div class="clubs">
@@ -393,32 +418,6 @@ body:has(.fn) .page { padding-right:3%; }
   </figure>
 </div>
 <p class="clubs__hint">Click the cannon or the ilish.</p>
-
-
-<h2 id="movies">Movies</h2>
-<p class="note">My film collection as a corner video store, synced every day from {% if lbuser and lbuser != "" %}<a href="https://letterboxd.com/{{ lbuser }}/">my Letterboxd</a>{% else %}Letterboxd{% endif %}.</p>
-
-<div class="store">
-  <p class="store__neon" aria-label="Sagnik's video">{% assign nl = "Sagnik's video" | split: "" %}{% for ch in nl %}<span aria-hidden="true">{{ ch }}</span>{% endfor %}</p>
-
-  <section class="shelfset shelfset--picks" aria-label="Staff picks: my top 4 films">
-    <p class="shelfset__tag">Staff picks<small>my all-time top 4</small></p>
-    <div class="spines">
-      {% for f in lb.favourites limit:4 %}{% include fun-case.html f=f fav=true i=forloop.index %}{% endfor %}
-    </div>
-    <div class="board"></div>
-  </section>
-
-  <section class="shelfset" aria-label="My last 10 watches">
-    <p class="shelfset__tag">Just returned<small>my last 10 watches, newest first</small></p>
-    <div class="spines">
-      {% for f in lb.films limit:10 %}{% include fun-case.html f=f fav=false i=forloop.index %}{% endfor %}
-    </div>
-    <div class="board"></div>
-  </section>
-  <p class="store__hint">Synced from Letterboxd every morning. Pull any case off the shelf to open it.</p>
-</div>
-{% if lb.tmdb %}<p class="credit">Alternative posters from TMDB. This site uses the TMDB API but is not endorsed or certified by TMDB.</p>{% endif %}
 
 <h2 id="rabbit-holes">Rabbit holes</h2>
 <p class="lede">I love going down rabbit holes of history trivia and music on YouTube, and I try to keep up with current affairs and politics.</p>
