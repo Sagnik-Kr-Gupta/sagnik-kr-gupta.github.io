@@ -64,7 +64,7 @@ twitter:
 #   username               : YOUR_FACEBOOK_USERNAME # <-- OPTIONAL
 #   app_id                 :
 #   publisher              :
-og_image                 :  # <-- PUT DEFAULT OG IMAGE IF YOU WANT
+og_image                 : "share-icon.png" # link-preview image (WhatsApp, LinkedIn, X): the Bengali name icon
 social:
   type                   : Person
   name                   : "Sagnik Kumar Gupta"
