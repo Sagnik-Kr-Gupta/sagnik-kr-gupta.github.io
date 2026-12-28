@@ -4,7 +4,7 @@
 {% assign films = site.data.screen %}
 <style>
   :root { --park-h: clamp(270px, 38vh, 380px); }
-  body { padding-bottom: calc(var(--park-h) + 2em); }
+  {% unless include.top %}body { padding-bottom: calc(var(--park-h) + 2em); }{% endunless %}
   #park { position: relative; width: 100%; clear: both; height: var(--park-h); overflow: hidden; user-select: none; -webkit-user-select: none; font-family: "Inter", system-ui, sans-serif; }
   #park .park__scroll { width: 100%; height: 100%; }
   #park .park__stage { position: relative; width: 100%; height: 100%; }
